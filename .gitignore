@@ -17,4 +17,5 @@
 # Website
 docs/_site/
 
-*.v.log
+*.log
+/result

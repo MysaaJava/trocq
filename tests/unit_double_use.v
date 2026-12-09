@@ -22,13 +22,14 @@ Section DoubleUse.
     Variable (F F' : Type -> Type).
     Definition RA : Param11.Rel A A' := mkParam11 f1 f2.
 
+    Variable (RFrel : forall (X X' : Type) (RX : Param00.Rel X X'), Param00.Rel (F X) (F' X')).
     Variable (RF1 : forall (X X' : Type) (RX : Param01.Rel X X'), Param01.Rel (F X) (F' X')).
     Variable (RF2 : forall (X X' : Type) (RX : Param10.Rel X X'), Param10.Rel (F X) (F' X')).
     
 
     Trocq Register RA.
-    Trocq Register RF1.
-    Trocq Register RF2.
+    Trocq Register RF1 rel RFrel.
+    Trocq Register RF2 rel RFrel.
     
     Trocq Logging trace.
     Goal F A -> F A.

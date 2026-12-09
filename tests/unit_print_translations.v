@@ -26,15 +26,17 @@ Section PrintTranslations.
     Variable (RB1 : forall a : A, forall a' : A', RA1 a a' -> Param32b.Rel (B a) (B' a')).
     Variable (RB2 : forall a : A, forall a'' : A'', RA2 a a'' -> Param14.Rel (B a) (B'' a'')).
 
+    Variable (RCr1 : forall X X' : Type, Param00.Rel X X' -> Param00.Rel (C X) (C' X')).
     Variable (RC1 : forall X X' : Type, Param2a3.Rel X X' -> Param02b.Rel (C X) (C' X')).
+    Variable (RCr2 : forall X X'' : Type, Param00.Rel X X'' -> Param00.Rel (C X) (C'' X'')).
     Variable (RC2 : forall X X'' : Type, Param2a2b.Rel X X'' -> Param43.Rel (C X) (C'' X'')).
 
     Trocq Register RA1.
     Trocq Register RA2.
     Trocq Register RB1.
     Trocq Register RB2.
-    Trocq Register RC1.
-    Trocq Register RC2.
+    Trocq Register RC1 rel RCr1.
+    Trocq Register RC2 rel RCr2.
 
     Trocq Print Translations.
 

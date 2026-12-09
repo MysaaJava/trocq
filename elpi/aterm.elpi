@@ -118,7 +118,7 @@ namespace aterm {
     std.map L fresh AL.
 
   % TODO Implement the other constructors for all this section
-}
+} % aterm
 
 func aterm.util.global i:aterm o:gref.
 aterm.util.global (aglobal G _ _) G :- !.
@@ -323,47 +323,35 @@ namespace aterm.util {
   head-beta-step (aapp [(afun _ _ X), Y|L]) Out :-
     aterm.util.mk-app (X Y) L Out.
   
+  func raw aterm -> aterm.
+  raw T U :- logging.trace (coq.say "[raw]" T "//" U), fail, !.
+  raw (asort S _) (asort S Bot) :- !, param-class.bottom Bot.
+  raw (aprod N AT AF) (aprod N AT' AF') :- !,
+    raw AT AT',
+    @pi-adecl N AT' (ax\ _\ _\ _\
+      % ax is also typed with AT because AT≤ AT'
+      raw (AF ax) (AF' ax)
+    ), !.
+  raw (aapp [ (afun _ _ AF),AX1|AXs]) Out :- !,
+    % We beta-reduce
+    raw (aapp [(AF AX1) | AXs]) Out.
+  raw (aapp [(uvar as XH)|_] as X) X' :- declare_constraint (raw X X') [XH], !.
+  raw (aapp [X|AXs] as T) (aapp [X'|AXs]) :- !,
+    (name X ; X = aglobal _ _ _ ; X = apglobal _ _ _ _ ; trocq.error "[raw] Input" T "is not a type"), !,
+    raw X X'.
+  raw X X :- !.
+  
   func datax aterm -> term.
-  datax (asort _ _) (
-    fun `A` (sort _) a\ fun `B` (sort _) b\
-    prod `_` a _\ prod `_` b _\ sort _
-  ) :- !.
-  datax (aprod N AA AB) (
-    fun `f` (prod N A B) f\
-    fun `f'` (prod N' A' B') f'\
-    prod N A x\
-    prod N' A' x'\
-    prod Nr (RAxx' x x') rx\
-    BRFXGX f f' x x' rx
-  ) :- !,
-    coq.name-suffix N "'" N',
-    coq.name-suffix N "r" Nr,
-    aterm.triple AA A A' _,
-    datax AA RA,
-    @pi-decl N A x\
-    @pi-decl N' A' x'\ (
-      util.mk-app RA [x, x'] (RAxx' x x'),
-      @pi-decl Nr (RAxx' x x') rx\
-      pi ax\ adecl-data ax N x x' rx AA => (
-      @pi-decl `f` (prod N A B) f\
-      @pi-decl `f'` (prod N' A' B') f'\ (
-        datax (AB ax) (BR x x' rx),
-        util.mk-app (BR x x' rx) [(app [f, x]), (app [f', x'])] (BRFXGX f f' x x' rx)
-      ))
-    ).
-  datax AA RA :- adecl-data AA _ _ _ RA _, !.
-  datax AA AData :- head-beta-step AA AA', !, datax AA' AData.
-  datax (aapp [AU|AL]) AData :- !,
-    datax AU UData,
-    util.mapTo3 AL (ax\ x\ x'\ rx\
-      aterm.triple ax x x' _,
-      datax ax rx
-    ) L L' RL,
-    util.interleave [L, L', RL] Args,
-    util.mk-app UData Args AData.
-  % Last chance, AA is not a type
-  datax AA Unit :- !,
-    coq.say "XXX -> aterm has been transformed to unit : " AA,
-    coq.locate "unit" UnitG,
-    coq.env.global UnitG Unit.
-}
+  datax AT R :-
+    raw AT AT',
+    aterm.triple AT' _ _ R.
+
+  func is-valid-triple term, term, term -> term.
+  is-valid-triple X X' RX ERX :-
+    coq.typecheck X T ok,
+    aterm.fresh T AT,
+    datax AT Data,
+    util.mk-app Data [X,X'] DataXX,
+    coq.elaborate-skeleton RX DataXX ERX ok.
+
+} % aterm.util

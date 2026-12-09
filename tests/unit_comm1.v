@@ -40,35 +40,49 @@ Section N.
     Variable (cons : forall {A : Type} {n : N}, A -> T A n -> T A (S n)).
     Variable (cons' : forall {A : Type} {n : N}, A -> T' A n -> T' A (S n)).
 
-    Definition NT {A A' : Type} (AR : Param00.Rel A A')
-        {n n' : N} (nR : NR n n'): Param2a2b.Rel (T A n) (T' A' n'). admit. Admitted.
-    Trocq Register NT.
-
+    Definition NTrel {A A' : Type} (AR : Param00.Rel A A')
+        {n n' : N} (nR : NR n n') : Param00.Rel (T A n) (T' A' n').
+        admit. Admitted.
+    Definition NT2a {A A' : Type} (AR : Param00.Rel A A')
+        {n n' : N} (nR : NR n n') : Map2a.Has (NTrel AR nR).
+        admit. Admitted.
+    Definition NT2b {A A' : Type} (AR : Param00.Rel A A')
+        {n n' : N} (nR : NR n n') : Map2b.Has (sym_rel (NTrel AR nR)).
+        admit. Admitted.
+    Definition NT {A A' : Type} (AR : Param44.Rel A A')
+        {n n' : N} (nR : NR n n'): Param2a2b.Rel (T A n) (T' A' n')
+        := Param2a2b.BuildRel (T A n) (T' A' n') (NTrel AR nR) (NT2a AR nR) (NT2b AR nR).
+    Trocq Register NT rel NTrel.
 
     Definition Ncons {A A' : Type} (AR : Param00.Rel A A')
         {n n' : N} (nR : NR n n')
         {a : A} {a' : A'} (aR : AR a a')
-        {t : T A n} {t' : T' A' n'} (tR : NT AR nR t t') :
-        NT AR (NS nR) (cons a t) (cons' a' t'). admit. Admitted.
+        {t : T A n} {t' : T' A' n'} (tR : NTrel AR nR t t') :
+        NTrel AR (NS nR) (cons a t) (cons' a' t'). admit. Admitted.
     Trocq Register Ncons.
 
     Definition Nappend {A A' : Type} (AR : Param00.Rel A A')
         {n n' : N} (nR : NR n n')
         {m m' : N} (mR : NR m m')
-        {t : T A n} {t' : T' A' n'} (tR : NT AR nR t t')
-        {u : T A m} {u' : T' A' m'} (uR : NT AR mR u u') :
-        NT AR (Nad nR mR) (append t u) (append' t' u'). admit. Admitted. 
+        {t : T A n} {t' : T' A' n'} (tR : NTrel AR nR t t')
+        {u : T A m} {u' : T' A' m'} (uR : NTrel AR mR u u') :
+        NTrel AR (Nad nR mR) (append t u) (append' t' u'). admit. Admitted. 
     Trocq Register Nappend.
 
     Variable (P : forall {A : Type} {n : N}, T A n -> Type).
     Variable (P' : forall {A : Type} {n : N}, T' A n -> Type).
     Definition RP {A A' : Type} (AR : Param44.Rel A A')
         {n n' : N} (nR : NR n n')
-        {t : T A n} {t' : T' A' n'} {tR : NT AR nR t t'}
+        {t : T A n} {t' : T' A' n'} {tR : NTrel AR nR t t'}
         : Param44.Rel (P t) (P' t').
         admit. Admitted.
-    Trocq Register RP.
-
+    Definition RPrel {A A' : Type} (AR : Param00.Rel A A')
+        {n n' : N} (nR : NR n n')
+        {t : T A n} {t' : T' A' n'} {tR : NTrel AR nR t t'}
+        : Param00.Rel (P t) (P' t').
+        admit. Admitted.
+    Trocq Register RP rel RPrel.
+    
     Goal forall {A : Type} {n1 n2 : N}
         (v1 : T A n1) (v2 : T A n2) (a : A),
         P (cons a (append v1 v2)).

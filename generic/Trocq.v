@@ -19,5 +19,10 @@ From Trocq Require Export
   Param_nat Param_list Param_bool Param_lemmas.
 
 (* TODO: should we also export some variant-specific files, such as Param_Prop.v? *)
-Trocq Register Param01_paths.
-Trocq Register Param10_paths.
+Definition pathsR0 (A A' : Type) (AR : Param00.Rel A A')
+  (a1 : A) (a1' : A') (a1R : AR a1 a1')
+  (a2 : A) (a2' : A') (a2R : AR a2 a2') : Param00.Rel (a1 = a2) (a1' = a2')
+:= Param00.BuildRel _ _ (pathsR A A' AR a1 a1' a1R a2 a2' a2R) (Map0.BuildHas _ _ _) (Map0.BuildHas _ _ _).
+
+Trocq Register Param01_paths rel pathsR0.
+Trocq Register Param10_paths rel pathsR0.

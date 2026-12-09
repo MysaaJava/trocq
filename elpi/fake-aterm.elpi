@@ -76,10 +76,7 @@ fake-aterm->aterm (app [PTriple|L]) Out :-
   trocq.data.ptriple PTriple,
   L = [_,_,_,X,X',RX|L'], !,
   std.map L' fake-aterm->aterm AL',
-  % XXX Reactivate this, but think about it first
-  %coq.elaborate-skeleton RX (prod `_` X _\ prod `_` X' _\ sort _) RXR Diag,
-  %(Diag = ok, ! ; trocq.error {coq.term->string RX} "is not a relation between" {coq.term->string X} "and" {coq.term->string X'} Diag), !,
-  RXR = RX,
+  aterm.util.is-valid-triple X X' RX RXR,
   if (X = global G)
     (OutT = aglobal G X' RXR)
   (if (X = pglobal G U)

@@ -22,12 +22,12 @@ Section TrocqDepType.
     Definition RA := mkParam10 f.
 
     Variable (L L' : Type -> Type).
-    Variable (m : forall (X : Type) (X' : Type) (f : X -> X'), (L X) -> (L' X')).
     
-    Definition RL (X : Type) (X' : Type) (XR : Param10.Rel X X') : Param10.Rel (L X) (L' X') := mkParam10 (m X X' (map XR)).
+    Variable (RLrel : forall (X : Type) (X' : Type) (XR : Param00.Rel X X'), Param00.Rel (L X) (L' X')).
+    Variable (RL : forall (X : Type) (X' : Type) (XR : Param10.Rel X X'), Param10.Rel (L X) (L' X')).
 
     Trocq Register RA.
-    Trocq Register RL.
+    Trocq Register RL rel RLrel.
 
     Trocq Coercion On.
     Goal L' A'.
